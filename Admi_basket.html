@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stats Ball League - Administration</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/lucide/1.0.0-beta.3/lucide.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #ffedd5 0%, #fed7aa 100%);
+            min-height: 100vh;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4">
+    <!-- Écran de connexion -->
+    <div id="loginScreen" class="min-h-screen bg-gradient-to-br from-orange-50 to-orange-100 flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg shadow-2xl p-8 max-w-md w-full">
+            <div class="text-center mb-6">
+                <div class="inline-block p-4 bg-blue-100 rounded-full mb-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-lock">
+                        <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                </div>
+                <h1 class="text-3xl font-bold text-blue-800 mb-2">Stats Ball League</h1>
+                <p class="text-gray-600" id="loginMessage">
+                    Créez un mot de passe pour sécuriser vos données
+                </p>
+            </div>
+            <div class="space-y-4">
+                <input
+                    type="password"
+                    id="passwordInput"
+                    placeholder="Créer un mot de passe (min. 4 caractères)"
+                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    autofocus
+                />
+                <div id="errorMessage" class="hidden flex items-center gap-2 text-red-500 text-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-alert-circle">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                    <span id="errorText"></span>
+                </div>
+                <button
+                    id="loginButton"
+                    class="w-full bg-blue-500 text-white px-4 py-3 rounded-lg hover:bg-blue-600 transition font-medium"
+                >
+                    Créer et accéder
+                </button>
+            </div>
+            <p class="text-xs text-gray-500 mt-4 text-center hidden" id="infoMessage">
+                ℹ️ Les données sont partagées publiquement
+            </p>
+        </div>
+    </div>
+
+    <!-- Application principale (cachée par défaut) -->
+    <div id="mainApp" class="hidden">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex justify-between items-center mb-8">
+                <h1 class="text-4xl font-bold text-blue-800 flex items-center gap-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trophy">
+                        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                        <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                        <path d="M4 22h16"></path>
+                        <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+                        <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+                        <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+                    </svg>
+                    Stats Ball League - Admin
+                </h1>
+                <div class="flex gap-2">
+                    <button id="logoutButton" class="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600 transition font-medium flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-log-out">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                            <polyline points="16 17 21 12 16 7"></polyline>
+                            <line x1="21" y1="12" x2="9" y2="12"></line>
+                        </svg>
+                        Déconnexion
+                    </button>
+                    <button id="resetButton" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition font-medium flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trash-2">
+                            <path d="M3 6h18"></path>
+                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                            <line x1="10" y1="11" x2="10" y2="17"></line>
+                            <line x1="14" y1="11" x2="14" y2="17"></line>
+                        </svg>
+                        Réinitialiser
+                    </button>
+                </div>
+            </div>
+
+            <!-- Info partagée -->
+            <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6 rounded-lg">
+                <div class="flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-alert-circle">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                    <p class="text-blue-800 font-medium">
+                        Les données sont partagées publiquement et visibles sur le site de consultation
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6 mb-8">
+                <!-- Équipes -->
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4">Équipes</h2>
+                    <div class="flex gap-2 mb-4">
+                        <input type="text" id="newTeamInput" placeholder="Nom de l'équipe" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <button id="addTeamButton" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus">
+                                <path d="M5 12h14"></path>
+                                <path d="M12 5v14"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="space-y-2 max-h-64 overflow-y-auto" id="teamsList">
+                        <!-- Les équipes seront ajoutées ici dynamiquement -->
+                    </div>
+                </div>
+
+                <!-- Nouveau Match -->
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4">Nouveau Match</h2>
+                    <div class="space-y-3">
+                        <select id="matchTeam1" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                            <option value="">Équipe 1</option>
+                        </select>
+                        <input type="number" id="matchScore1" placeholder="Score équipe 1" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        
+                        <select id="matchTeam2" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                            <option value="">Équipe 2</option>
+                        </select>
+                        <input type="number" id="matchScore2" placeholder="Score équipe 2" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        
+                        <!-- Probabilités de victoire -->
+                        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 hidden" id="winProbability">
+                            <h3 class="font-bold text-blue-800 mb-2">Probabilités de victoire</h3>
+                            <div class="space-y-2">
+                                <div class="flex justify-between items-center">
+                                    <span class="font-medium" id="team1Name">Équipe 1</span>
+                                    <span class="text-xl font-bold text-blue-600" id="team1Prob">65%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-blue-500 h-2 rounded-full" id="team1Bar" style="width: 65%"></div>
+                                </div>
+                                <div class="flex justify-between items-center mt-2">
+                                    <span class="font-medium" id="team2Name">Équipe 2</span>
+                                    <span class="text-xl font-bold text-blue-600" id="team2Prob">35%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-blue-500 h-2 rounded-full" id="team2Bar" style="width: 35%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button id="addMatchButton" class="w-full bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition font-medium">
+                            Ajouter le match
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calculateur de Probabilités -->
+            <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">🎯 Calculateur de Probabilités</h2>
+                <div class="grid md:grid-cols-2 gap-4">
+                    <select id="probTeam1" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        <option value="">Sélectionner équipe 1</option>
+                    </select>
+                    <select id="probTeam2" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        <option value="">Sélectionner équipe 2</option>
+                    </select>
+                </div>
+                <div id="probabilityResult" class="mt-6 bg-gradient-to-r from-blue-50 to-indigo-50 border-2 border-blue-300 rounded-lg p-6 hidden">
+                    <h3 class="font-bold text-blue-900 mb-4 text-xl text-center">📊 Pronostic du match</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-bold text-lg" id="resultTeam1">Les Aigles</span>
+                                <span class="text-3xl font-bold text-blue-600" id="resultTeam1Prob">65%</span>
+                            </div>
+                            <div class="w-full bg-gray-300 rounded-full h-4">
+                                <div class="bg-gradient-to-r from-blue-500 to-blue-600 h-4 rounded-full shadow-md" id="resultTeam1Bar" style="width: 65%"></div>
+                            </div>
+                        </div>
+                        <div class="text-center text-gray-600 font-medium text-sm">VS</div>
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-bold text-lg" id="resultTeam2">Les Lions</span>
+                                <span class="text-3xl font-bold text-blue-600" id="resultTeam2Prob">35%</span>
+                            </div>
+                            <div class="w-full bg-gray-300 rounded-full h-4">
+                                <div class="bg-gradient-to-r from-indigo-500 to-indigo-600 h-4 rounded-full shadow-md" id="resultTeam2Bar" style="width: 35%"></div>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-4 border-t border-blue-200 text-center">
+                            <p class="text-sm text-gray-600 italic">
+                                Calcul basé sur : taux de victoires (40%), moyenne de points (30%), défense (30%)
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Classement -->
+            <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Classement</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="bg-blue-500 text-white">
+                                <th class="px-4 py-3 text-left">#</th>
+                                <th class="px-4 py-3 text-left">Équipe</th>
+                                <th class="px-4 py-3 text-center">J</th>
+                                <th class="px-4 py-3 text-center">V</th>
+                                <th class="px-4 py-3 text-center">D</th>
+                                <th class="px-4 py-3 text-center">PM</th>
+                                <th class="px-4 py-3 text-center">PC</th>
+                                <th class="px-4 py-3 text-center">Diff</th>
+                                <th class="px-4 py-3 text-center">Pts</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminRanking">
+                            <!-- Le classement sera généré ici -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Historique des Matchs -->
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Historique des Matchs</h2>
+                <div class="space-y-3 max-h-96 overflow-y-auto" id="matchesHistory">
+                    <!-- Les matchs seront affichés ici -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let teams = [];
+        let matches = [];
+        let savedPassword = null;
+        let isAuthenticated = false;
+
+        // Clés pour le localStorage (LES MÊMES QUE LA PAGE PUBLIQUE)
+        const STORAGE_KEYS = {
+            PASSWORD: 'basketball-password',
+            TEAMS: 'basketball-teams-shared',
+            MATCHES: 'basketball-matches-shared',
+            LAST_UPDATE: 'basketball-last-update'
+        };
+
+        // Sauvegarder avec un timestamp
+        function saveWithTimestamp(key, data) {
+            localStorage.setItem(key, JSON.stringify(data));
+            // Enregistrer aussi le moment de la mise à jour
+            localStorage.setItem(STORAGE_KEYS.LAST_UPDATE, new Date().toISOString());
+            
+            // Déclencher un événement personnalisé pour notifier la page publique
+            window.dispatchEvent(new StorageEvent('storage', {
+                key: key,
+                newValue: JSON.stringify(data),
+                storageArea: localStorage
+            }));
+        }
+
+        // Charger toutes les données depuis le localStorage
+        function loadAllData() {
+            // Charger le mot de passe
+            savedPassword = localStorage.getItem(STORAGE_KEYS.PASSWORD);
+            
+            // Charger les équipes
+            const savedTeams = localStorage.getItem(STORAGE_KEYS.TEAMS);
+            if (savedTeams) {
+                teams = JSON.parse(savedTeams);
+            }
+            
+            // Charger les matchs
+            const savedMatches = localStorage.getItem(STORAGE_KEYS.MATCHES);
+            if (savedMatches) {
+                matches = JSON.parse(savedMatches);
+            }
+        }
+
+        // Sauvegarder les équipes dans le localStorage
+        function saveTeams() {
+            saveWithTimestamp(STORAGE_KEYS.TEAMS, teams);
+        }
+
+        // Sauvegarder les matchs dans le localStorage
+        function saveMatches() {
+            saveWithTimestamp(STORAGE_KEYS.MATCHES, matches);
+        }
+
+        // Sauvegarder le mot de passe dans le localStorage
+        function savePassword(password) {
+            localStorage.setItem(STORAGE_KEYS.PASSWORD, password);
+            savedPassword = password;
+        }
+
+        // Initialiser l'interface
+        function initInterface() {
+            // Afficher le bon écran
+            if (savedPassword) {
+                document.getElementById('loginMessage').textContent = 'Entrez votre mot de passe pour accéder';
+                document.getElementById('passwordInput').placeholder = 'Mot de passe';
+                document.getElementById('loginButton').textContent = 'Se connecter';
+                document.getElementById('infoMessage').classList.remove('hidden');
+            }
+            
+            // Charger les données
+            loadAllData();
+            
+            // Si déjà authentifié, afficher l'application
+            if (isAuthenticated) {
+                showMainApp();
+            }
+        }
+
+        // Afficher l'application principale
+        function showMainApp() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('mainApp').classList.remove('hidden');
+            updateTeamsDisplay();
+            updateMatchesDisplay();
+            updateRanking();
+            populateTeamSelects();
+        }
+
+        // Mettre à jour l'affichage des équipes
+        function updateTeamsDisplay() {
+            const teamsList = document.getElementById('teamsList');
+            teamsList.innerHTML = '';
+            
+            teams.forEach(team => {
+                const teamElement = document.createElement('div');
+                teamElement.className = 'flex justify-between items-center bg-gray-50 p-3 rounded-lg';
+                teamElement.innerHTML = `
+                    <span class="font-medium">${team}</span>
+                    <button class="delete-team-btn text-red-500 hover:text-red-700" data-team="${team}">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trash-2">
+                            <path d="M3 6h18"></path>
+                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                            <line x1="10" y1="11" x2="10" y2="17"></line>
+                            <line x1="14" y1="11" x2="14" y2="17"></line>
+                        </svg>
+                    </button>
+                `;
+                teamsList.appendChild(teamElement);
+            });
+            
+            // Ajouter les événements de suppression
+            document.querySelectorAll('.delete-team-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const teamToDelete = this.getAttribute('data-team');
+                    deleteTeam(teamToDelete);
+                });
+            });
+            
+            populateTeamSelects();
+        }
+
+        // Remplir les sélecteurs d'équipes
+        function populateTeamSelects() {
+            const teamSelects = [
+                document.getElementById('matchTeam1'),
+                document.getElementById('matchTeam2'),
+                document.getElementById('probTeam1'),
+                document.getElementById('probTeam2')
+            ];
+            
+            teamSelects.forEach(select => {
+                const currentValue = select.value;
+                select.innerHTML = '<option value="">' + (select.id.includes('match') ? 'Équipe' : 'Sélectionner équipe') + '</option>';
+                
+                teams.forEach(team => {
+                    const option = document.createElement('option');
+                    option.value = team;
+                    option.textContent = team;
+                    select.appendChild(option);
+                });
+                
+                // Restaurer la valeur précédente si elle existe encore
+                if (teams.includes(currentValue)) {
+                    select.value = currentValue;
+                }
+                
+                // Déclencher l'événement change pour mettre à jour les probabilités
+                select.dispatchEvent(new Event('change'));
+            });
+        }
+
+        // Ajouter une équipe
+        function addTeam() {
+            const newTeamInput = document.getElementById('newTeamInput');
+            const teamName = newTeamInput.value.trim();
+            
+            if (teamName && !teams.includes(teamName)) {
+                teams.push(teamName);
+                saveTeams();
+                updateTeamsDisplay();
+                newTeamInput.value = '';
+                alert(`Équipe "${teamName}" ajoutée avec succès !`);
+            } else if (teams.includes(teamName)) {
+                alert('Cette équipe existe déjà !');
+            }
+        }
+
+        // Supprimer une équipe
+        function deleteTeam(teamName) {
+            if (confirm(`Êtes-vous sûr de vouloir supprimer l'équipe "${teamName}" ?`)) {
+                // Supprimer l'équipe
+                teams = teams.filter(t => t !== teamName);
+                
+                // Supprimer les matchs associés à cette équipe
+                matches = matches.filter(m => m.team1 !== teamName && m.team2 !== teamName);
+                
+                saveTeams();
+                saveMatches();
+                updateTeamsDisplay();
+                updateMatchesDisplay();
+                updateRanking();
+                alert(`Équipe "${teamName}" supprimée avec succès !`);
+            }
+        }
+
+        // Mettre à jour l'affichage des matchs
+        function updateMatchesDisplay() {
+            const matchesHistory = document.getElementById('matchesHistory');
+            matchesHistory.innerHTML = '';
+            
+            if (matches.length === 0) {
+                matchesHistory.innerHTML = '<p class="text-gray-500 text-center py-8">Aucun match enregistré</p>';
+                return;
+            }
+            
+            // Afficher les matchs du plus récent au plus ancien
+            matches.slice().reverse().forEach(match => {
+                const matchElement = document.createElement('div');
+                matchElement.className = 'flex justify-between items-center bg-gray-50 p-4 rounded-lg';
+                matchElement.innerHTML = `
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between">
+                            <span class="font-medium">${match.team1}</span>
+                            <span class="text-2xl font-bold mx-4">${match.score1}</span>
+                        </div>
+                        <div class="flex items-center justify-between mt-2">
+                            <span class="font-medium">${match.team2}</span>
+                            <span class="text-2xl font-bold mx-4">${match.score2}</span>
+                        </div>
+                        <p class="text-sm text-gray-500 mt-2">${match.date}</p>
+                    </div>
+                    <button class="delete-match-btn text-red-500 hover:text-red-700 ml-4" data-id="${match.id}">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trash-2">
+                            <path d="M3 6h18"></path>
+                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                            <line x1="10" y1="11" x2="10" y2="17"></line>
+                            <line x1="14" y1="11" x2="14" y2="17"></line>
+                        </svg>
+                    </button>
+                `;
+                matchesHistory.appendChild(matchElement);
+            });
+            
+            // Ajouter les événements de suppression
+            document.querySelectorAll('.delete-match-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const matchId = parseInt(this.getAttribute('data-id'));
+                    deleteMatch(matchId);
+                });
+            });
+            
+            updateRanking();
+        }
+
+        // Ajouter un match
+        function addMatch() {
+            const team1 = document.getElementById('matchTeam1').value;
+            const team2 = document.getElementById('matchTeam2').value;
+            const score1 = parseInt(document.getElementById('matchScore1').value);
+            const score2 = parseInt(document.getElementById('matchScore2').value);
+            
+            if (!team1 || !team2 || isNaN(score1) || isNaN(score2)) {
+                alert('Veuillez remplir tous les champs');
+                return;
+            }
+            
+            if (team1 === team2) {
+                alert('Les deux équipes doivent être différentes');
+                return;
+            }
+            
+            const match = {
+                id: Date.now(),
+                team1,
+                team2,
+                score1,
+                score2,
+                date: new Date().toLocaleDateString('fr-FR')
+            };
+            
+            matches.push(match);
+            saveMatches();
+            updateMatchesDisplay();
+            
+            // Réinitialiser les champs
+            document.getElementById('matchTeam1').value = '';
+            document.getElementById('matchTeam2').value = '';
+            document.getElementById('matchScore1').value = '';
+            document.getElementById('matchScore2').value = '';
+            document.getElementById('winProbability').classList.add('hidden');
+            
+            alert('Match ajouté avec succès !');
+        }
+
+        // Supprimer un match
+        function deleteMatch(matchId) {
+            if (confirm('Voulez-vous vraiment supprimer ce match ?')) {
+                matches = matches.filter(m => m.id !== matchId);
+                saveMatches();
+                updateMatchesDisplay();
+                alert('Match supprimé avec succès !');
+            }
+        }
+
+        // Calculer les statistiques
+        function calculateStats() {
+            const stats = {};
+            
+            teams.forEach(team => {
+                stats[team] = {
+                    played: 0, won: 0, lost: 0,
+                    pointsFor: 0, pointsAgainst: 0,
+                    diff: 0, points: 0
+                };
+            });
+
+            matches.forEach(match => {
+                const { team1, team2, score1, score2 } = match;
+                
+                if (stats[team1]) {
+                    stats[team1].played++;
+                    stats[team1].pointsFor += score1;
+                    stats[team1].pointsAgainst += score2;
+                    stats[team1].diff = stats[team1].pointsFor - stats[team1].pointsAgainst;
+                    if (score1 > score2) {
+                        stats[team1].won++;
+                        stats[team1].points += 2;
+                    } else {
+                        stats[team1].lost++;
+                        stats[team1].points += 1;
+                    }
+                }
+                
+                if (stats[team2]) {
+                    stats[team2].played++;
+                    stats[team2].pointsFor += score2;
+                    stats[team2].pointsAgainst += score1;
+                    stats[team2].diff = stats[team2].pointsFor - stats[team2].pointsAgainst;
+                    if (score2 > score1) {
+                        stats[team2].won++;
+                        stats[team2].points += 2;
+                    } else {
+                        stats[team2].lost++;
+                        stats[team2].points += 1;
+                    }
+                }
+            });
+
+            return Object.entries(stats)
+                .sort((a, b) => b[1].points - a[1].points || b[1].diff - a[1].diff)
+                .map(([team, stat]) => ({ team, ...stat }));
+        }
+
+        // Mettre à jour le classement
+        function updateRanking() {
+            const rankings = calculateStats();
+            const rankingTable = document.getElementById('adminRanking');
+            rankingTable.innerHTML = '';
+            
+            rankings.forEach((stat, idx) => {
+                const row = document.createElement('tr');
+                row.className = idx % 2 === 0 ? 'bg-gray-50' : 'bg-white';
+                row.innerHTML = `
+                    <td class="px-4 py-3 font-bold">${idx + 1}</td>
+                    <td class="px-4 py-3 font-medium">${stat.team}</td>
+                    <td class="px-4 py-3 text-center">${stat.played}</td>
+                    <td class="px-4 py-3 text-center text-green-600 font-medium">${stat.won}</td>
+                    <td class="px-4 py-3 text-center text-red-600 font-medium">${stat.lost}</td>
+                    <td class="px-4 py-3 text-center">${stat.pointsFor}</td>
+                    <td class="px-4 py-3 text-center">${stat.pointsAgainst}</td>
+                    <td class="px-4 py-3 text-center font-medium">${stat.diff > 0 ? '+' : ''}${stat.diff}</td>
+                    <td class="px-4 py-3 text-center font-bold text-blue-600">${stat.points}</td>
+                `;
+                rankingTable.appendChild(row);
+            });
+        }
+
+        // Calculer les probabilités de victoire
+        function calculateWinProbability(team1, team2) {
+            const stats = calculateStats();
+            const team1Stats = stats.find(s => s.team === team1);
+            const team2Stats = stats.find(s => s.team === team2);
+            
+            if (!team1Stats || !team2Stats || team1Stats.played === 0 || team2Stats.played === 0) {
+                return { team1: 50, team2: 50 };
+            }
+
+            const team1WinRate = (team1Stats.won / team1Stats.played) * 100;
+            const team2WinRate = (team2Stats.won / team2Stats.played) * 100;
+            const team1AvgScore = team1Stats.pointsFor / team1Stats.played;
+            const team2AvgScore = team2Stats.pointsFor / team2Stats.played;
+            const team1Defense = team1Stats.pointsAgainst / team1Stats.played;
+            const team2Defense = team2Stats.pointsAgainst / team2Stats.played;
+
+            const team1Score = (team1WinRate * 0.4) + ((team1AvgScore / (team1AvgScore + team2AvgScore)) * 100 * 0.3) + (((team2Defense / (team1Defense + team2Defense)) * 100) * 0.3);
+            const team2Score = (team2WinRate * 0.4) + ((team2AvgScore / (team1AvgScore + team2AvgScore)) * 100 * 0.3) + (((team1Defense / (team1Defense + team2Defense)) * 100) * 0.3);
+
+            const total = team1Score + team2Score;
+            return {
+                team1: Math.round((team1Score / total) * 100),
+                team2: Math.round((team2Score / total) * 100)
+            };
+        }
+
+        // Mettre à jour les probabilités pour le nouveau match
+        function updateMatchProbability() {
+            const team1 = document.getElementById('matchTeam1').value;
+            const team2 = document.getElementById('matchTeam2').value;
+            
+            if (team1 && team2 && team1 !== team2) {
+                const winProb = calculateWinProbability(team1, team2);
+                
+                document.getElementById('team1Name').textContent = team1;
+                document.getElementById('team2Name').textContent = team2;
+                document.getElementById('team1Prob').textContent = winProb.team1 + '%';
+                document.getElementById('team2Prob').textContent = winProb.team2 + '%';
+                document.getElementById('team1Bar').style.width = winProb.team1 + '%';
+                document.getElementById('team2Bar').style.width = winProb.team2 + '%';
+                
+                document.getElementById('winProbability').classList.remove('hidden');
+            } else {
+                document.getElementById('winProbability').classList.add('hidden');
+            }
+        }
+
+        // Mettre à jour les probabilités du calculateur
+        function updateProbabilityCalculator() {
+            const team1 = document.getElementById('probTeam1').value;
+            const team2 = document.getElementById('probTeam2').value;
+            
+            if (team1 && team2 && team1 !== team2) {
+                const probResult = calculateWinProbability(team1, team2);
+                
+                document.getElementById('resultTeam1').textContent = team1;
+                document.getElementById('resultTeam2').textContent = team2;
+                document.getElementById('resultTeam1Prob').textContent = probResult.team1 + '%';
+                document.getElementById('resultTeam2Prob').textContent = probResult.team2 + '%';
+                document.getElementById('resultTeam1Bar').style.width = probResult.team1 + '%';
+                document.getElementById('resultTeam2Bar').style.width = probResult.team2 + '%';
+                
+                document.getElementById('probabilityResult').classList.remove('hidden');
+            } else {
+                document.getElementById('probabilityResult').classList.add('hidden');
+            }
+        }
+
+        // Réinitialiser toutes les données
+        function resetAllData() {
+            if (confirm('Êtes-vous sûr de vouloir réinitialiser toutes les données ? Cette action est irréversible.')) {
+                teams = [];
+                matches = [];
+                saveTeams();
+                saveMatches();
+                updateTeamsDisplay();
+                updateMatchesDisplay();
+                updateRanking();
+                alert('Toutes les données ont été supprimées. Le mot de passe reste inchangé.');
+            }
+        }
+
+        // Gérer la connexion
+        function handleLogin() {
+            const passwordInput = document.getElementById('passwordInput');
+            const password = passwordInput.value;
+            const errorDiv = document.getElementById('errorMessage');
+            const errorText = document.getElementById('errorText');
+            
+            if (!savedPassword) {
+                // Création du mot de passe
+                if (password.length >= 4) {
+                    savePassword(password);
+                    isAuthenticated = true;
+                    showMainApp();
+                } else {
+                    errorText.textContent = 'Le mot de passe doit contenir au moins 4 caractères';
+                    errorDiv.classList.remove('hidden');
+                }
+            } else {
+                // Vérification du mot de passe
+                if (password === savedPassword) {
+                    isAuthenticated = true;
+                    showMainApp();
+                } else {
+                    errorText.textContent = 'Mot de passe incorrect';
+                    errorDiv.classList.remove('hidden');
+                }
+            }
+        }
+
+        // Déconnexion
+        function logout() {
+            isAuthenticated = false;
+            document.getElementById('mainApp').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('passwordInput').value = '';
+            document.getElementById('errorMessage').classList.add('hidden');
+        }
+
+        // Initialisation des événements
+        function initEvents() {
+            // Connexion
+            document.getElementById('loginButton').addEventListener('click', handleLogin);
+            document.getElementById('passwordInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    handleLogin();
+                }
+            });
+            
+            // Déconnexion
+            document.getElementById('logoutButton').addEventListener('click', logout);
+            
+            // Réinitialisation
+            document.getElementById('resetButton').addEventListener('click', resetAllData);
+            
+            // Ajout d'équipe
+            document.getElementById('addTeamButton').addEventListener('click', addTeam);
+            document.getElementById('newTeamInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    addTeam();
+                }
+            });
+            
+            // Ajout de match
+            document.getElementById('addMatchButton').addEventListener('click', addMatch);
+            
+            // Probabilités pour le nouveau match
+            document.getElementById('matchTeam1').addEventListener('change', updateMatchProbability);
+            document.getElementById('matchTeam2').addEventListener('change', updateMatchProbability);
+            document.getElementById('matchScore1').addEventListener('input', updateMatchProbability);
+            document.getElementById('matchScore2').addEventListener('input', updateMatchProbability);
+            
+            // Calculateur de probabilités
+            document.getElementById('probTeam1').addEventListener('change', updateProbabilityCalculator);
+            document.getElementById('probTeam2').addEventListener('change', updateProbabilityCalculator);
+        }
+
+        // Initialiser l'application
+        document.addEventListener('DOMContentLoaded', function() {
+            initInterface();
+            initEvents();
+        });
+    </script>
+</body>
+</html>
